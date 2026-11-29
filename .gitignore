@@ -1,0 +1,4 @@
+# OS・エディタの作業ファイル
+.DS_Store
+*.swp
+/nvim.log

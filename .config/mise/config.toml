@@ -1,0 +1,32 @@
+[tools]
+# Node.jsは最新のLTS系列を追う。更新候補は mise outdated node で確認する。
+node = "lts"
+pnpm = "latest"
+# Goは最新の安定リリースを追う。更新候補は mise outdated go で確認する。
+go = "latest"
+java = "temurin-25"
+
+[settings]
+experimental = true
+dotfiles.root = "~/dotfiles"
+
+[dotfiles]
+"~/.zshrc" = "~/dotfiles/.zshrc"
+"~/.gitconfig" = "~/dotfiles/.gitconfig"
+"~/.gitignore_global" = "~/dotfiles/.gitignore_global"
+"~/.config/git/guard-hooks" = "~/dotfiles/git-hooks"
+"~/.config/wezterm" = "~/dotfiles/.config/wezterm"
+"~/.config/nvim" = "~/dotfiles/.config/nvim"
+"~/.config/mise" = "~/dotfiles/.config/mise"
+"~/.config/starship.toml" = "~/dotfiles/.config/starship.toml"
+"~/.config/herdr/config.toml" = "~/dotfiles/.config/herdr/config.toml"
+"~/.local/bin/dotfiles" = "~/dotfiles/bin/dotfiles"
+"~/.local/bin/verify-pr-ci" = "~/dotfiles/bin/verify-pr-ci"
+"~/.claude/CLAUDE.md" = "~/dotfiles/shared/instructions.md"
+"~/.claude/skills/example-skill" = "~/dotfiles/shared/skills/example-skill"
+"~/.claude/skills/hunk-review" = "/opt/homebrew/opt/hunk/libexec/skills/hunk-review"
+"~/.agents/skills/example-skill" = "~/dotfiles/shared/skills/example-skill"
+"~/.agents/skills/hunk-review" = "/opt/homebrew/opt/hunk/libexec/skills/hunk-review"
+"~/.codex/AGENTS.md" = "~/dotfiles/shared/instructions.md"
+"~/.codex/hooks.json" = "~/dotfiles/codex/hooks.json"
+"~/.codex/hooks/claude-memory.sh" = "~/dotfiles/codex/hooks/claude-memory.sh"

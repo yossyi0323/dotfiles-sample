@@ -1,0 +1,26 @@
+name: テスト
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: テストを実行
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Pythonのユニットテスト
+        run: python -m unittest discover -s tests
+      - name: Gitのpushガードのテスト
+        run: python tests/test-push-guard.py

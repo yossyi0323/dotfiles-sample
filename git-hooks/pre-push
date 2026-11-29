@@ -1,0 +1,33 @@
+#!/bin/sh
+# ローカルのブランチ名に関係なく、push先のブランチを検査する。
+set -eu
+input=$(mktemp "${TMPDIR:-/tmp}/git-push-guard.XXXXXXXX")
+trap 'rm -f "$input"' EXIT HUP INT TERM
+cat > "$input"
+push_url=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+push_url=${push_url%/}
+push_url=${push_url%.git}
+case "$push_url" in
+    https://github.com/owner/protected-repo|http://github.com/owner/protected-repo|git@github.com:owner/protected-repo|ssh://git@github.com/owner/protected-repo|ssh://git@ssh.github.com:443/owner/protected-repo|git://github.com/owner/protected-repo)
+        default_ref=$(git symbolic-ref -q "refs/remotes/$1/HEAD" 2>/dev/null || :)
+        default_branch=${default_ref#refs/remotes/"$1"/}
+        while read -r local_ref local_oid remote_ref remote_oid; do
+            case "$remote_ref" in
+                refs/heads/main|refs/heads/master|refs/heads/trunk)
+                    echo "Push rejected: $remote_ref requires a pull request and human review." >&2
+                    exit 1
+                    ;;
+            esac
+            if [ -n "$default_ref" ] && [ "$remote_ref" = "refs/heads/$default_branch" ]; then
+                echo "Push rejected: the remote default branch requires a pull request and human review." >&2
+                exit 1
+            fi
+        done < "$input"
+        ;;
+esac
+
+common=$(git rev-parse --git-common-dir)
+previous="$common/hooks/pre-push"
+if [ -x "$previous" ]; then
+    "$previous" "$@" < "$input"
+fi

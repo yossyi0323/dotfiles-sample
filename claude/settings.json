@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [],
+    "defaultMode": "auto"
+  },
+  "model": "opus",
+  "effortLevel": "high",
+  "tui": "fullscreen",
+  "theme": "dark",
+  "agentPushNotifEnabled": true,
+  "remoteControlAtStartup": true,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "@PROMPT_CHECKLIST_HOOK@",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

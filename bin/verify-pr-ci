@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Verify every PR check against an unchanged, expected head commit."""
+import argparse
+import json
+import subprocess
+import sys
+
+
+def gh(*args):
+    result = subprocess.run(['gh', *args], capture_output=True, text=True)
+    # gh pr checks uses 1 for failed checks and 8 for pending checks.
+    if result.returncode not in (0, 1, 8) or not result.stdout.strip():
+        raise RuntimeError(result.stderr.strip() or 'GitHub returned no data')
+    return json.loads(result.stdout)
+
+
+def verify(repo, pr, expected, query=gh):
+    def head():
+        return query('pr', 'view', pr, '--repo', repo, '--json', 'headRefOid')['headRefOid']
+    before = head()
+    if before != expected:
+        raise RuntimeError('PR head does not match the expected commit')
+    checks = query('pr', 'checks', pr, '--repo', repo, '--json', 'name,bucket,state,link')
+    if not isinstance(checks, list) or not checks:
+        raise RuntimeError('No checks found; CI success is unverified')
+    for check in checks:
+        print(f"{check.get('bucket', 'unknown')}: {check.get('name', '?')} {check.get('link', '')}")
+    if any(check.get('bucket') != 'pass' for check in checks):
+        raise RuntimeError('Not all PR checks passed (including skipped or canceled checks)')
+    if head() != before:
+        raise RuntimeError('PR head changed during verification')
+    print(f'PASS: all {len(checks)} checks passed for {before}')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('repo', help='owner/repository')
+    parser.add_argument('pr', help='pull request number')
+    parser.add_argument('--sha', required=True, help='expected full head SHA')
+    args = parser.parse_args()
+    try:
+        verify(args.repo, args.pr, args.sha)
+    except (RuntimeError, ValueError, KeyError, TypeError, OSError) as error:
+        print(f'UNVERIFIED: {error}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
