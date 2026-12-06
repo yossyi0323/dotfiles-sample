@@ -18,6 +18,8 @@ git clone https://github.com/yossyi0323/dotfiles-sample.git ~/dotfiles
 
 ### 3. セットアップを実行
 
+`install.sh`は既存の`~/.zshrc`や`~/.gitconfig`を確認なしで置き換えることがある。設定済みのMacで試す場合は、先に既存の設定をバックアップすること。
+
 ```sh
 ~/dotfiles/install.sh
 ```
